@@ -37,7 +37,7 @@ public class PaymentProcessor {
 
     public List<Payment> getPaymentsSortByAmountDesc() {
         return payments.stream().sorted(Comparator
-                        .comparingDouble(Payment::getAmount))
+                        .comparingDouble(Payment::getAmount).reversed())
                 .collect(Collectors.toList());
     }
 
@@ -45,10 +45,9 @@ public class PaymentProcessor {
         payments.parallelStream().forEach(p -> {
             try {
                 Thread.sleep(10);
-
+                System.out.println("Processed in parallel: " + p.getId() + " by " + Thread.currentThread().getName());
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                System.out.println("Processed in parallel: " + p.getId() + " by " + Thread.currentThread().getName());
             }
         });
     }
