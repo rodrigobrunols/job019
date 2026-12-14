@@ -22,12 +22,11 @@ public class PaymentStatsApp {
         processor.getPaymentByStatus(PaymentStatusEnum.SUCCESS).forEach(System.out::println);
         System.out.println();
 
-        System.out.println("---- Payments Stats ----");
-        PaymentStats stats = processor.calculateStatistics();
-        System.out.println("Total Payments: " + stats.totalCount());
-        System.out.println("Successful Count: " + stats.successCount());
-        System.out.println("Total Amount: " + stats.totalAmount());
-        System.out.println("Average Amount: " + stats.averageAmount());
+        System.out.println("---- Payments Stats by Currency ----");
+        processor.calculateStatisticsByCurrency().forEach((currency, stats) -> System.out.printf(
+                "%s -> total: %d, successful: %d, total amount: %s, average amount: %s%n",
+                currency.getCurrencyCode(), stats.totalCount(), stats.successCount(),
+                stats.totalAmount(), stats.averageAmount()));
         System.out.println();
         System.out.println("---- Payments sorted by amount (descending) ----");
         processor.getPaymentsSortByAmountDesc().forEach(System.out::println);

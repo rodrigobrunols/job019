@@ -27,14 +27,28 @@ public class PaymentProcessor {
     }
 
 
-    public PaymentStats calculateStatistics() {
+    /**
+     * Statistics per currency. Amounts in different currencies are never added together.
+     *
+     * @return one {@link PaymentStats} per currency, ordered by currency code
+     */
+    public Map<Currency, PaymentStats> calculateStatisticsByCurrency() {
+        Map<Currency, PaymentStats> stats = payments.stream()
+                .collect(Collectors.groupingBy(
+                        p -> Currency.getInstance(p.currency()),
+                        () -> new TreeMap<>(Comparator.comparing(Currency::getCurrencyCode)),
+                        Collectors.collectingAndThen(Collectors.toList(), PaymentProcessor::toStats)));
+        return Collections.unmodifiableMap(stats);
+    }
+
+    private static PaymentStats toStats(List<Payment> payments) {
         List<BigDecimal> successAmounts = payments.stream()
                 .filter(p -> p.status() == PaymentStatusEnum.SUCCESS)
                 .map(Payment::amount)
                 .toList();
 
         BigDecimal totalAmount = successAmounts.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
-        // Lista vazia: media 0.00, sem divisao por zero
+        // Sem pagamentos SUCCESS: media 0.00, sem divisao por zero
         BigDecimal averageAmount = successAmounts.isEmpty()
                 ? BigDecimal.ZERO.setScale(2)
                 : totalAmount.divide(BigDecimal.valueOf(successAmounts.size()), 2, RoundingMode.HALF_EVEN);
