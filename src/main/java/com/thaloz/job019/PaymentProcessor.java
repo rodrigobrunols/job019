@@ -77,11 +77,15 @@ public class PaymentProcessor {
                 .map(Payment::amount)
                 .toList();
 
+        // Sem pagamentos SUCCESS: total e media 0.00, sem divisao por zero
+        if (successAmounts.isEmpty()) {
+            BigDecimal zero = BigDecimal.ZERO.setScale(2);
+            return new PaymentStats(payments.size(), 0, zero, zero);
+        }
+
         BigDecimal totalAmount = successAmounts.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
-        // Sem pagamentos SUCCESS: media 0.00, sem divisao por zero
-        BigDecimal averageAmount = successAmounts.isEmpty()
-                ? BigDecimal.ZERO.setScale(2)
-                : totalAmount.divide(BigDecimal.valueOf(successAmounts.size()), 2, RoundingMode.HALF_EVEN);
+        BigDecimal averageAmount = totalAmount.divide(
+                BigDecimal.valueOf(successAmounts.size()), 2, RoundingMode.HALF_EVEN);
 
         return new PaymentStats(payments.size(), successAmounts.size(), totalAmount, averageAmount);
     }

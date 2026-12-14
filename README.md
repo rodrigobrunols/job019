@@ -19,7 +19,7 @@ A small Java 21 / Spring Boot 4 project built for a technical interview: it hold
 
 - `totalCount`: number of payments in that currency, any status
 - `successCount`: number of `SUCCESS` payments
-- `totalAmount`: sum of `SUCCESS` amounts
+- `totalAmount`: sum of `SUCCESS` amounts; `0.00` when there are none
 - `averageAmount`: average of `SUCCESS` amounts, scale 2, `RoundingMode.HALF_EVEN`; `0.00` when there are none
 
 Payment status is an enum: `PENDING`, `SUCCESS`, `FAILED`.

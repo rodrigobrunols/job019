@@ -124,7 +124,7 @@ class PaymentProcessorTest {
 
         assertThat(usd.totalCount()).isEqualTo(2);
         assertThat(usd.successCount()).isZero();
-        assertThat(usd.totalAmount()).isEqualByComparingTo(BigDecimal.ZERO);
+        assertThat(usd.totalAmount()).isEqualTo(new BigDecimal("0.00"));
         assertThat(usd.averageAmount()).isEqualTo(new BigDecimal("0.00"));
     }
 
