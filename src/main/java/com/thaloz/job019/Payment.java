@@ -1,13 +1,15 @@
 package com.thaloz.job019;
 
+import java.math.BigDecimal;
+
 public class Payment {
 
     private String id;
-    private double amount;
+    private BigDecimal amount;
     private String currency;
     private PaymentStatusEnum status;
 
-    public Payment(String id, double amount, String currency, PaymentStatusEnum status) {
+    public Payment(String id, BigDecimal amount, String currency, PaymentStatusEnum status) {
         this.id = id;
         this.amount = amount;
         this.currency = currency;
@@ -25,11 +27,11 @@ public class Payment {
         this.id = id;
     }
 
-    public double getAmount() {
+    public BigDecimal getAmount() {
         return amount;
     }
 
-    public void setAmount(double amount) {
+    public void setAmount(BigDecimal amount) {
         this.amount = amount;
     }
 

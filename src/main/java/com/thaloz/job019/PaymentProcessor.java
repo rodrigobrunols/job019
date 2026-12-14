@@ -1,5 +1,7 @@
 package com.thaloz.job019;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -26,18 +28,26 @@ public class PaymentProcessor {
 
 
     public Map<String, Object> calculateStatistics() {
-        DoubleSummaryStatistics stats = payments.stream().filter(p -> p.getStatus() == PaymentStatusEnum.SUCCESS)
-                .mapToDouble(Payment::getAmount).summaryStatistics();
+        List<BigDecimal> successAmounts = payments.stream()
+                .filter(p -> p.getStatus() == PaymentStatusEnum.SUCCESS)
+                .map(Payment::getAmount)
+                .toList();
+
+        BigDecimal totalAmount = successAmounts.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        // Lista vazia: media 0.00, sem divisao por zero
+        BigDecimal averageAmount = successAmounts.isEmpty()
+                ? BigDecimal.ZERO.setScale(2)
+                : totalAmount.divide(BigDecimal.valueOf(successAmounts.size()), 2, RoundingMode.HALF_EVEN);
 
         return Map.of("totalCount", payments.size(),
-                "successCount", stats.getCount(),
-                "totalAmount", stats.getSum(),
-                "averageAmount", stats.getAverage());
+                "successCount", successAmounts.size(),
+                "totalAmount", totalAmount,
+                "averageAmount", averageAmount);
     }
 
     public List<Payment> getPaymentsSortByAmountDesc() {
         return payments.stream().sorted(Comparator
-                        .comparingDouble(Payment::getAmount).reversed())
+                        .comparing(Payment::getAmount).reversed())
                 .collect(Collectors.toList());
     }
 
