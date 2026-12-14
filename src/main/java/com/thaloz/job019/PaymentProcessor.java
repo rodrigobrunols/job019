@@ -14,7 +14,7 @@ public class PaymentProcessor {
     }
 
     public boolean addPayment(Payment payment) {
-        return this.payments.add(payment);
+        return this.payments.add(Objects.requireNonNull(payment, "payment must not be null"));
     }
 
     public List<Payment> getAllPayments() {
@@ -22,15 +22,15 @@ public class PaymentProcessor {
     }
 
     public List<Payment> getPaymentByStatus(PaymentStatusEnum status) {
-        return payments.stream().filter(p -> p.getStatus().equals(status))
+        return payments.stream().filter(p -> p.status().equals(status))
                 .collect(Collectors.toList());
     }
 
 
-    public Map<String, Object> calculateStatistics() {
+    public PaymentStats calculateStatistics() {
         List<BigDecimal> successAmounts = payments.stream()
-                .filter(p -> p.getStatus() == PaymentStatusEnum.SUCCESS)
-                .map(Payment::getAmount)
+                .filter(p -> p.status() == PaymentStatusEnum.SUCCESS)
+                .map(Payment::amount)
                 .toList();
 
         BigDecimal totalAmount = successAmounts.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -39,15 +39,12 @@ public class PaymentProcessor {
                 ? BigDecimal.ZERO.setScale(2)
                 : totalAmount.divide(BigDecimal.valueOf(successAmounts.size()), 2, RoundingMode.HALF_EVEN);
 
-        return Map.of("totalCount", payments.size(),
-                "successCount", successAmounts.size(),
-                "totalAmount", totalAmount,
-                "averageAmount", averageAmount);
+        return new PaymentStats(payments.size(), successAmounts.size(), totalAmount, averageAmount);
     }
 
     public List<Payment> getPaymentsSortByAmountDesc() {
         return payments.stream().sorted(Comparator
-                        .comparing(Payment::getAmount).reversed())
+                        .comparing(Payment::amount).reversed())
                 .collect(Collectors.toList());
     }
 
@@ -55,7 +52,7 @@ public class PaymentProcessor {
         payments.parallelStream().forEach(p -> {
             try {
                 Thread.sleep(10);
-                System.out.println("Processed in parallel: " + p.getId() + " by " + Thread.currentThread().getName());
+                System.out.println("Processed in parallel: " + p.id() + " by " + Thread.currentThread().getName());
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -68,17 +65,17 @@ public class PaymentProcessor {
 //    }
 //
 //    public Double getTotalAmountPayments() {
-//        return payments.stream().map(Payment::getAmount).reduce(0.0, Double::sum);
+//        return payments.stream().map(Payment::amount).reduce(0.0, Double::sum);
 //    }
 //
 //    public Double totalAmountSuccessfulPayments() {
-//        return payments.stream().filter(p -> PaymentStatusEnum.SUCCESS.equals(p.getStatus())).
-//                map(Payment::getAmount).reduce(0.0, Double::sum);
+//        return payments.stream().filter(p -> PaymentStatusEnum.SUCCESS.equals(p.status())).
+//                map(Payment::amount).reduce(0.0, Double::sum);
 //    }
 //
 //    public Double averageAmountOfSuccessfulPayments() {
-//        Double total = payments.stream().filter(p -> PaymentStatusEnum.SUCCESS.equals(p.getStatus())).
-//                map(Payment::getAmount).reduce(0.0, Double::sum);
+//        Double total = payments.stream().filter(p -> PaymentStatusEnum.SUCCESS.equals(p.status())).
+//                map(Payment::amount).reduce(0.0, Double::sum);
 //
 //        return total / this.payments.size();
 //    }

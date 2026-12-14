@@ -1,7 +1,6 @@
 package com.thaloz.job019;
 
 import java.math.BigDecimal;
-import java.util.Map;
 
 public class PaymentStatsApp {
 
@@ -24,13 +23,11 @@ public class PaymentStatsApp {
         System.out.println();
 
         System.out.println("---- Payments Stats ----");
-        Map<String, Object> stats = processor.calculateStatistics();
-        System.out.println("Total Payments: " + stats.get("totalCount"));
-        System.out.println("Successful Count: " + stats.get("successCount"));
-        System.out.printf("Total Amount: %.2f", stats.get("totalAmount"));
-        System.out.println();
-        System.out.printf("Average Amount: %.2f ", stats.get("averageAmount"));
-        System.out.println();
+        PaymentStats stats = processor.calculateStatistics();
+        System.out.println("Total Payments: " + stats.totalCount());
+        System.out.println("Successful Count: " + stats.successCount());
+        System.out.println("Total Amount: " + stats.totalAmount());
+        System.out.println("Average Amount: " + stats.averageAmount());
         System.out.println();
         System.out.println("---- Payments sorted by amount (descending) ----");
         processor.getPaymentsSortByAmountDesc().forEach(System.out::println);
