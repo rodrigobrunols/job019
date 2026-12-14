@@ -18,8 +18,8 @@ public class PaymentStatsApp {
         processor.getAllPayments().forEach(System.out::println);
         System.out.println();
 
-        System.out.println("---- Successfull Payments ----");
-        processor.getPaymentByStatus(PaymentStatusEnum.SUCCESS).forEach(System.out::println);
+        System.out.println("---- Successful Payments ----");
+        processor.getPaymentsByStatus(PaymentStatusEnum.SUCCESS).forEach(System.out::println);
         System.out.println();
 
         System.out.println("---- Payments Stats by Currency ----");
@@ -29,10 +29,10 @@ public class PaymentStatsApp {
                 stats.totalAmount(), stats.averageAmount()));
         System.out.println();
         System.out.println("---- Payments sorted by amount (descending) ----");
-        processor.getPaymentsSortByAmountDesc().forEach(System.out::println);
+        processor.getPaymentsSortedByAmountDesc().forEach(System.out::println);
         System.out.println();
 
-        System.out.println("---- Payments parallell processing simulation ----");
+        System.out.println("---- Payments parallel processing simulation ----");
         processor.processPaymentParallel();
 
 

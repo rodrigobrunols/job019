@@ -2,30 +2,37 @@ package com.thaloz.job019;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Currency;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
+/**
+ * In-memory payment processing: filters, per-currency statistics and sorting.
+ */
 public class PaymentProcessor {
 
-    private final List<Payment> payments;
-
-    public PaymentProcessor() {
-        this.payments = new ArrayList<Payment>();
-    }
+    private final List<Payment> payments = new ArrayList<>();
 
     public boolean addPayment(Payment payment) {
-        return this.payments.add(Objects.requireNonNull(payment, "payment must not be null"));
+        return payments.add(Objects.requireNonNull(payment, "payment must not be null"));
     }
 
+    /** Returns a copy, so callers cannot change the internal list. */
     public List<Payment> getAllPayments() {
-        return new ArrayList<>(this.payments);
+        return new ArrayList<>(payments);
     }
 
-    public List<Payment> getPaymentByStatus(PaymentStatusEnum status) {
-        return payments.stream().filter(p -> p.status().equals(status))
-                .collect(Collectors.toList());
+    public List<Payment> getPaymentsByStatus(PaymentStatusEnum status) {
+        return payments.stream()
+                .filter(p -> p.status() == status)
+                .toList();
     }
-
 
     /**
      * Statistics per currency. Amounts in different currencies are never added together.
@@ -39,6 +46,29 @@ public class PaymentProcessor {
                         () -> new TreeMap<>(Comparator.comparing(Currency::getCurrencyCode)),
                         Collectors.collectingAndThen(Collectors.toList(), PaymentProcessor::toStats)));
         return Collections.unmodifiableMap(stats);
+    }
+
+    /** Sorted by amount, highest first. Amounts are compared as numbers, across currencies. */
+    public List<Payment> getPaymentsSortedByAmountDesc() {
+        return payments.stream()
+                .sorted(Comparator.comparing(Payment::amount).reversed())
+                .toList();
+    }
+
+    /**
+     * Simulation only: processes each payment on the common fork-join pool and prints the thread name.
+     * Real money movement needs idempotency keys (so a retry never charges twice) and a queue for
+     * retries, instead of fire-and-forget parallel work.
+     */
+    public void processPaymentParallel() {
+        payments.parallelStream().forEach(p -> {
+            try {
+                Thread.sleep(10);
+                System.out.println("Processed in parallel: " + p.id() + " by " + Thread.currentThread().getName());
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
     }
 
     private static PaymentStats toStats(List<Payment> payments) {
@@ -55,57 +85,4 @@ public class PaymentProcessor {
 
         return new PaymentStats(payments.size(), successAmounts.size(), totalAmount, averageAmount);
     }
-
-    public List<Payment> getPaymentsSortByAmountDesc() {
-        return payments.stream().sorted(Comparator
-                        .comparing(Payment::amount).reversed())
-                .collect(Collectors.toList());
-    }
-
-    public void processPaymentParallel() {
-        payments.parallelStream().forEach(p -> {
-            try {
-                Thread.sleep(10);
-                System.out.println("Processed in parallel: " + p.id() + " by " + Thread.currentThread().getName());
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        });
-    }
-
-
-//    public Integer getNumberOfPayments() {
-//        return this.payments.size();
-//    }
-//
-//    public Double getTotalAmountPayments() {
-//        return payments.stream().map(Payment::amount).reduce(0.0, Double::sum);
-//    }
-//
-//    public Double totalAmountSuccessfulPayments() {
-//        return payments.stream().filter(p -> PaymentStatusEnum.SUCCESS.equals(p.status())).
-//                map(Payment::amount).reduce(0.0, Double::sum);
-//    }
-//
-//    public Double averageAmountOfSuccessfulPayments() {
-//        Double total = payments.stream().filter(p -> PaymentStatusEnum.SUCCESS.equals(p.status())).
-//                map(Payment::amount).reduce(0.0, Double::sum);
-//
-//        return total / this.payments.size();
-//    }
-
-
-//    public static void main(String[] args) {
-//
-//        PaymentProcessor paymentProcessor = new PaymentProcessor();
-//        paymentProcessor.addPayment(new Payment("1", 100.0, "R$", PaymentStatusEnum.SUCCESS));
-//        paymentProcessor.addPayment(new Payment("2", 100.0, "R$", PaymentStatusEnum.SUCCESS));
-//        paymentProcessor.addPayment(new Payment("1", 100.0, "R$", PaymentStatusEnum.SUCCESS));
-//        System.out.println(paymentProcessor.getNumberOfPayments());
-//        System.out.println(paymentProcessor.getTotalAmountPayments());
-//        System.out.println(paymentProcessor.totalAmountSuccessfulPayments());
-//        System.out.println(paymentProcessor.averageAmountOfSuccessfulPayments());
-//
-//    }
-
 }
